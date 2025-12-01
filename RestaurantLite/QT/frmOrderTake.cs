@@ -28,6 +28,17 @@ namespace RestaurantLite
             searchTimer = new System.Windows.Forms.Timer();
             searchTimer.Interval = 700; // Delay in milliseconds
             searchTimer.Tick += SearchTimer_Tick;
+            clsDataAccessLayer cls = new clsDataAccessLayer();
+                string sql = @"
+                        CREATE TABLE ModifyHistory (
+                            Id INT IDENTITY(1,1) PRIMARY KEY,
+                            RecNo INT,
+                            MDate DATETIME,
+                            Json NVARCHAR(4000)  -- SQL CE max size
+                        )
+                    ";
+
+                clsDataAccessLayer.OurResult res = cls.CreateTableIfNotExists("ModifyHistory", sql);
         }
         private void Calculate()
         {
@@ -567,6 +578,13 @@ namespace RestaurantLite
             }
        
         }
+
+   
+
+
+
+
+
         private bool SaveRecord()
         {
             clsDataAccessLayer cls = new clsDataAccessLayer();
@@ -713,7 +731,32 @@ namespace RestaurantLite
             }
             else
             {
+
+
+                string strErr = "";
+
                 isNewRecord = false;
+                
+              
+                    string strData = $@"
+                         Select a.*,b.ItemId,DishName as ItemName,b.Qty,b.Rate,
+                        b.Amount,Category from QTMaster a 
+                        Inner Join QTDetail b on a.RecNo = b.RecNo
+                        Inner Join SetupDishes c on b.ItemId = c.RecNo 
+                        Left Outer Join Category d on c.CategoryId = d.RecNo 
+                        Where a.RecNo = {iRecNo}
+                        and a.Status = 'A' 
+                ";
+                    DataSet ds = cls.GetDataSet(strData, ref strErr);
+                    cls.SaveModifyHistoryXML(iRecNo, ds);
+                
+
+
+
+
+
+
+
                 strQuery += " Update QTMaster set OrderNo='@OrderNo',TableNo='@TableNo',CustomerId='@CustomerId'";
                 strQuery += ",QTTYpe='@QTTYpe',CName='@CName',CAddress='@CAddress',CMobile='@CMobile' ";
                 strQuery += ",DeliveryCharges=@DeliveryCharges,DName='@DName',DMobile='@DMobile',BillAmount=@BillAmount,Discount=@Discount,TotalAmount=@TotalAmount,";
@@ -843,18 +886,49 @@ namespace RestaurantLite
             btnSave.Visible = true;
             clsDataAccessLayer cls = new clsDataAccessLayer();
             string strError = "";
+            //string strQry = $@"
+            //        Select a.*,b.Customer,
+            //        case when 
+            //        (Select Count(*) from ModifyHistory aa 
+            //        Where aa.RecNo = a.RecNo) >0 then 1 else 0 end
+            //        as isModified 
+            //        from QTMaster a 
+            //        Left Outer Join Customer b on a.CustomerId =b.RecNo  
+            //        Where TDate > '{DateTime.Now.AddDays(-1).ToString("dd-MMM-yyyy")}'
+            //        and TDate < '{DateTime.Now.AddDays(1).ToString("dd-MMM-yyyy")}'
+            //        order by RecNo desc;
+            //        Select * from QTDetail
+            //        Where RecNo in (Select RecNo from QTMaster     
+            //        Where TDate > '{DateTime.Now.AddDays(-1).ToString("dd-MMM-yyyy")}'
+            //        and TDate < '{DateTime.Now.AddDays(1).ToString("dd-MMM-yyyy")}'
+            //        )
+            //";
+
             string strQry = $@"
-                    Select a.*,b.Customer from QTMaster a 
-                    Left Outer Join Customer b on a.CustomerId =b.RecNo  
-                    Where TDate > '{DateTime.Now.AddDays(-1).ToString("dd-MMM-yyyy")}'
-                    and TDate < '{DateTime.Now.AddDays(1).ToString("dd-MMM-yyyy")}'
-                    order by RecNo desc;
+                    SELECT a.*, 
+                           b.Customer,
+                           CASE 
+                               WHEN mh.Total > 0 THEN 1 ELSE 0 
+                           END AS isModified
+                    FROM QTMaster a
+                    LEFT JOIN Customer b ON a.CustomerId = b.RecNo
+                    LEFT JOIN (
+                        SELECT RecNo, COUNT(*) AS Total
+                        FROM ModifyHistory
+                        GROUP BY RecNo
+                    ) mh ON mh.RecNo = a.RecNo
+                    WHERE a.TDate > '{DateTime.Now.AddDays(-1).ToString("dd-MMM-yyyy")}'
+                      AND a.TDate < '{DateTime.Now.AddDays(1).ToString("dd-MMM-yyyy")}'
+                    ORDER BY a.RecNo DESC;
                     Select * from QTDetail
                     Where RecNo in (Select RecNo from QTMaster     
                     Where TDate > '{DateTime.Now.AddDays(-1).ToString("dd-MMM-yyyy")}'
-                    and TDate < '{DateTime.Now.AddDays(1).ToString("dd-MMM-yyyy")}'
-                    )
+                    and TDate < '{DateTime.Now.AddDays(1).ToString("dd-MMM-yyyy")}' )
             ";
+
+
+
+
             DataSet ds = cls.GetDataSet(strQry, ref strError);
             frmViewAll frm = new frmViewAll();
             frm.DataSource = ds;
@@ -869,6 +943,7 @@ namespace RestaurantLite
             lstColumns.Add("TotalAmount");
             lstColumns.Add("isCashReceived");
             lstColumns.Add("DeliveryCharges");
+            lstColumns.Add("isModified");
 
             frm.VisibleColumns = lstColumns;
             frm.TType = "QT";

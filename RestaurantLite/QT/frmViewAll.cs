@@ -1,4 +1,5 @@
 ﻿using DevExpress.XtraEditors.Repository;
+using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Grid;
 using System;
@@ -6,6 +7,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -62,6 +64,22 @@ namespace RestaurantLite.QT
                 clm.VisibleIndex = 0;
                 clm.OptionsColumn.AllowEdit = true;
                 grdView.Columns.Add(clm);
+
+                
+                // Make the column a button
+                DevExpress.XtraGrid.Columns.GridColumn col = grdView.Columns["isModified"];
+                col.OptionsColumn.AllowEdit = true;
+                if (col != null)
+                {
+                    DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit buttonEdit = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
+                    buttonEdit.Buttons[0].Kind = DevExpress.XtraEditors.Controls.ButtonPredefines.Glyph;
+                    buttonEdit.Buttons[0].Caption = "View";
+                    buttonEdit.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.HideTextEditor;
+                    buttonEdit.ButtonClick += ButtonEdit_ButtonClick;
+                    col.ColumnEdit = buttonEdit;
+                }
+
+
                 _DataSource.Tables[0].Columns.Add("isSelect", typeof(bool));
                 btnReceived.Visible = true;
             }
@@ -102,6 +120,79 @@ namespace RestaurantLite.QT
             grdView.ShowingEditor += GrdView_ShowingEditor;
             grdView.OptionsView.ShowAutoFilterRow = true;
         }
+        private void ShowModifyHistory(int recNo)
+        {
+            string strerr = "";
+            string xmlData = "";
+            string strQry = $"SELECT * FROM ModifyHistory WHERE RecNo = {recNo} ORDER BY MDate DESC";
+            clsDataAccessLayer cls = new clsDataAccessLayer();
+            DataSet ds2 = cls.GetDataSet(strQry,ref strerr);
+
+            // Convert XML back to DataTable if needed
+            DataTable dtNew = null; // final combined table
+            DataTable dt = ds2.Tables[0]; // ModifyHistory table with 'Json' column
+
+            foreach (DataRow row in dt.Rows)
+            {
+                string xmlString = clsDataAccessLayer.CleanValueNew<string>(row["Json"]);
+
+                if (!string.IsNullOrEmpty(xmlString))
+                {
+                    // Read XML string into DataSet
+                    DataSet dsTemp = new DataSet();
+                    using (StringReader sr = new StringReader(xmlString))
+                    {
+                        dsTemp.ReadXml(sr);
+                    }
+
+                    // Assuming the first table contains the data
+                    if (dsTemp.Tables.Count > 0)
+                    {
+                        DataTable dtTemp = dsTemp.Tables[0];
+                        dtTemp.Columns.Add("Id", typeof(int));
+                        if (dtNew == null)
+                        {
+                            dtNew = dtTemp.Clone(); // clone structure only
+                        }
+
+                        // Import rows
+                        foreach (DataRow r in dtTemp.Rows)
+                        {
+                            r["Id"] = row["Id"];
+                            dtNew.ImportRow(r);
+                        }
+                    }
+                }
+            }
+            dt.TableName = "Table";
+            dtNew.TableName = "Table1";
+            DataSet ds = new DataSet();
+            ds.Tables.Add(dt.Copy());
+            ds.Tables.Add(dtNew.Copy());
+
+            DataColumn parentColumn = ds.Tables[0].Columns["Id"]; // QTMaster
+            DataColumn childColumn = ds.Tables[1].Columns["Id"]; // dtNew (ModifyHistory)
+            DataRelation relation = new DataRelation("MasterDetail", parentColumn, childColumn);
+            ds.Relations.Add(relation);
+
+            Form frm = new Form();
+            GridControl dgv = new GridControl { Dock = DockStyle.Fill, DataSource = ds.Tables[0] };
+            frm.Controls.Add(dgv);
+            frm.Text = $"ModifyHistory for RecNo: {recNo}";
+            frm.WindowState = FormWindowState.Maximized;
+            frm.ShowDialog();
+        }
+
+        private void ButtonEdit_ButtonClick(object sender, DevExpress.XtraEditors.Controls.ButtonPressedEventArgs e)
+        {
+            DataRow ldr = grdView.GetDataRow(grdView.FocusedRowHandle);
+            int recNo = Convert.ToInt32(ldr["RecNo"]);
+            bool isModified = clsDataAccessLayer.CleanValueNew<bool>(ldr["isModified"]);
+            if (isModified)
+            {
+                ShowModifyHistory(recNo);
+            }
+        }
 
         private void GrdView_CellValueChanged(object sender, DevExpress.XtraGrid.Views.Base.CellValueChangedEventArgs e)
         {
@@ -137,13 +228,13 @@ namespace RestaurantLite.QT
 
         private void GrdView_ShowingEditor(object sender, CancelEventArgs e)
         {
+            DataRow roww = grdView.GetDataRow(grdView.FocusedRowHandle);
             if (grdView.FocusedColumn == grdView.Columns["isSelect"])
             {
-                DataRow roww = grdView.GetDataRow(grdView.FocusedRowHandle);
                 string sStatus = clsDataAccessLayer.CleanValueNew<string>(roww["Status"]);
                 if (sStatus == "X")
                 {
-                    e.Cancel =  true;
+                    e.Cancel = true;
                     return;
                 }
                 bool isCashReceived = clsDataAccessLayer.CleanValueNew<bool>(roww["isCashReceived"]);
@@ -152,6 +243,12 @@ namespace RestaurantLite.QT
                 {
                     e.Cancel = true;
                 }
+            }
+            if (grdView.FocusedColumn == grdView.Columns["isModified"])
+            {
+                bool isModified = clsDataAccessLayer.CleanValueNew<bool>(roww["isModified"]);
+
+                e.Cancel = !isModified;
             }
         }
 
@@ -201,6 +298,11 @@ namespace RestaurantLite.QT
             if (e.RowHandle >= 0)
             {
                 DataRow ldr = view.GetDataRow(e.RowHandle);
+                bool iModified = false;
+                if (TType == "QT")
+                {
+                     iModified = clsDataAccessLayer.CleanValueNew<bool>(ldr["isModified"]);
+                }
                 Color cb = Color.White;
                 Color cf = Color.Black;
 
@@ -210,6 +312,10 @@ namespace RestaurantLite.QT
                 {
                     cb = Color.Green;
                     cf = Color.White;
+                }
+                else
+                {
+
                 }
                 e.Appearance.BackColor = cb;
                 e.Appearance.ForeColor = cf;
@@ -221,6 +327,23 @@ namespace RestaurantLite.QT
                     e.Appearance.ForeColor = Color.White;
                     e.Appearance.Options.UseBackColor = true;
                 }
+                else
+                {
+                    if (iModified)
+                    {
+                        GridColumn clmisModified = grdView.Columns["isModified"];
+                        if (clmisModified != null)
+                        {
+                            if (clmisModified == e.Column)
+                            {
+                                e.Appearance.BackColor = Color.CadetBlue;
+                                e.Appearance.ForeColor = Color.White;
+                                e.Appearance.Options.UseBackColor = true;
+                            }
+                        }
+                    }
+                }
+
             }
         }
 

@@ -266,6 +266,97 @@ namespace RestaurantLite
             db.Close();
             return lResult;
         }
+        public OurResult CreateTableIfNotExists(string tableName, string createTableSql)
+        {
+            OurResult result = new OurResult();
+
+            try
+            {
+                using (SqlCeConnection db = sqlcn())
+                {
+                    db.Open();
+
+                    // ---------- Step 1: Check if table exists ----------
+                    using (SqlCeCommand checkCmd = new SqlCeCommand(
+                        "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = @tbl",
+                        db))
+                    {
+                        checkCmd.Parameters.AddWithValue("@tbl", tableName);
+
+                        int count = (int)checkCmd.ExecuteScalar();
+
+                        if (count > 0)
+                        {
+                            // Table already exists
+                            result.ErrorNumber = -1;
+                            result.ErrorString = "OK";
+                            result.ModuleName = "Exchange";
+                            result.ModuleFunctionName = "CreateTableIfNotExists";
+                            return result;
+                        }
+                    }
+
+                    // ---------- Step 2: Create Table ----------
+                    using (SqlCeCommand cmd = new SqlCeCommand(createTableSql, db))
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    result.ErrorNumber = -1;
+                    result.ErrorString = "OK";
+                    result.ModuleName = "Exchange";
+                    result.ModuleFunctionName = "CreateTableIfNotExists";
+                }
+            }
+            catch (Exception ex)
+            {
+                result.ErrorNumber = ex.HResult;
+                result.ErrorString = ex.Message;
+                result.ModuleName = "Exchange";
+                result.ModuleFunctionName = "CreateTableIfNotExists";
+            }
+
+            return result;
+        }
+
+        public OurResult SaveModifyHistoryXML(int recNo, DataSet ds)
+        {
+            OurResult result = new OurResult();
+
+            try
+            {
+                string xmlData = ds.GetXml();   // convert DataSet to XML
+
+                using (SqlCeConnection db = sqlcn())
+                {
+                    db.Open();
+
+                    using (SqlCeCommand cmd = new SqlCeCommand(
+                        "INSERT INTO ModifyHistory (RecNo, MDate, Json) VALUES (@RecNo, @MDate, @Json)", db))
+                    {
+                        cmd.Parameters.AddWithValue("@RecNo", recNo);
+                        cmd.Parameters.AddWithValue("@MDate", DateTime.Now);
+                        cmd.Parameters.AddWithValue("@Json", xmlData);   // store XML here
+
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    result.ErrorNumber = -1;
+                    result.ErrorString = "XML History Saved";
+                    result.ModuleName = "Exchange";
+                    result.ModuleFunctionName = "SaveModifyHistoryXML";
+                }
+            }
+            catch (Exception ex)
+            {
+                result.ErrorNumber = ex.HResult;
+                result.ErrorString = ex.Message;
+                result.ModuleName = "Exchange";
+                result.ModuleFunctionName = "SaveModifyHistoryXML";
+            }
+
+            return result;
+        }
 
     }
 }

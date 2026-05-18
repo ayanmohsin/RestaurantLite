@@ -23,7 +23,7 @@ namespace RestaurantLite
 
         private void frmQTCashReceipt_Load(object sender, EventArgs e)
         {
-            
+
             numBillAmount.DataBindings.Add("Value", _DataSource.Tables[0], "BillAmount", true);
             numTaxPercentage.DataBindings.Add("Value", _DataSource.Tables[0], "TaxPer", true);
             numTaxAmount.DataBindings.Add("Value", _DataSource.Tables[0], "TaxAmount", true, DataSourceUpdateMode.OnPropertyChanged);
@@ -33,6 +33,50 @@ namespace RestaurantLite
             numTotalAmount.DataBindings.Add("Value", _DataSource.Tables[0], "TotalAmount", true, DataSourceUpdateMode.OnPropertyChanged);
             numCashReceipt.Focus();
             Calculate();
+            ApplyTheme();
+        }
+
+        private void ApplyTheme()
+        {
+            // ── Form base ─────────────────────────────────────────────
+            this.BackColor = UITheme.BgDark;
+            this.ForeColor = UITheme.TextPrimary;
+            this.Text      = "Cash Receipt";
+
+            tableLayoutPanel1.BackColor = UITheme.BgDark;
+
+            // ── Labels ────────────────────────────────────────────────
+            Font lblFont = new System.Drawing.Font("Segoe UI", 13f, System.Drawing.FontStyle.Bold);
+            foreach (System.Windows.Forms.Label lbl in new[] { label1, label2, label3, label4, label5, label6 })
+            {
+                lbl.ForeColor = UITheme.TextGold;
+                lbl.BackColor = System.Drawing.Color.Transparent;
+                lbl.Font      = lblFont;
+            }
+
+            // Custom label text to be cleaner
+            label1.Text = "Bill Amount";
+            label2.Text = "Tax Amount";
+            label6.Text = "Discount";
+            label3.Text = "Total Amount";
+            label4.Text = "Cash Receipt";
+            label5.Text = "Balance";
+
+            // ── Numeric inputs ────────────────────────────────────────
+            UITheme.StyleNumeric(numBillAmount,   UITheme.BgInput);
+            UITheme.StyleNumeric(numTaxPercentage,UITheme.BgInput);
+            UITheme.StyleNumeric(numTaxAmount,    UITheme.BgInput);
+            UITheme.StyleNumeric(numTotalAmount,  UITheme.BgInput, UITheme.AccentGold);
+            UITheme.StyleNumeric(numCashReceipt,  UITheme.BgCard,  System.Drawing.Color.White);
+            UITheme.StyleNumeric(numBalance,      UITheme.StatusRed, System.Drawing.Color.White);
+            numDiscount.BackColor = UITheme.BgCard;
+            numDiscount.ForeColor = UITheme.AccentOrange;
+
+            // ── Action buttons ────────────────────────────────────────
+            UITheme.StyleButton(btnSave,     UITheme.BtnSave,    new System.Drawing.Font("Segoe UI", 13f, System.Drawing.FontStyle.Bold));
+            UITheme.StyleButton(btnFullPaid, UITheme.BtnPayment, new System.Drawing.Font("Segoe UI", 13f, System.Drawing.FontStyle.Bold));
+            btnSave.Text     = "  ✔  Save";
+            btnFullPaid.Text = "  ₪  Full Paid";
         }
 
         private void Calculate()

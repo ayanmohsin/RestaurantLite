@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using RestaurantLite;
 
 namespace RestaurantLite.QT
 {
@@ -146,11 +147,62 @@ namespace RestaurantLite.QT
             tm = new Timer();
             if (_TimerInterval != 0)
             {
-              
+
                 tm.Tick += tm_Tick;
                 tm.Interval = _TimerInterval;
                 tm.Enabled = false;
             }
+            ApplyTheme();
+        }
+
+        private void ApplyTheme()
+        {
+            // ── Form base ─────────────────────────────────────────────
+            this.BackColor = UITheme.BgDark;
+            this.ForeColor = UITheme.TextPrimary;
+
+            tableLayoutPanel1.BackColor = UITheme.BgDark;
+            tableLayoutPanel2.BackColor = UITheme.BgDark;
+
+            // ── Display boxes ─────────────────────────────────────────
+            txtCash.BackColor    = UITheme.BgCard;
+            txtCash.ForeColor    = UITheme.AccentGold;
+            txtCash.Font         = UITheme.FontDisplay;
+            txtCash.BorderStyle  = BorderStyle.FixedSingle;
+
+            txtBill.BackColor    = UITheme.BgSurface;
+            txtBill.ForeColor    = UITheme.TextPrimary;
+            txtBill.Font         = UITheme.FontDisplay;
+            txtBill.BorderStyle  = BorderStyle.FixedSingle;
+
+            txtBalance.BackColor = UITheme.StatusRed;
+            txtBalance.ForeColor = Color.White;
+            txtBalance.Font      = UITheme.FontDisplay;
+            txtBalance.BorderStyle = BorderStyle.FixedSingle;
+
+            // ── Digit buttons (1, 5, 10, 50, 100) ────────────────────
+            Color numBtnColor = Color.FromArgb(35, 35, 70);
+            foreach (Button btn in new[] { button1, button18, button19, button17, button14 })
+                UITheme.StyleButton(btn, numBtnColor, UITheme.FontNumpad);
+
+            // ── Denomination preset buttons (200-5000) ────────────────
+            Color presetColor = Color.FromArgb(140, 80, 0);
+            foreach (Button btn in new[] { button2, button4, button5, button6, button11,
+                                           button7, button8, button9, button15, button13,
+                                           button16, button3 })
+                UITheme.StyleButton(btn, presetColor, UITheme.FontNumpad);
+
+            // ── Backspace button ──────────────────────────────────────
+            UITheme.StyleButton(button10, Color.FromArgb(100, 30, 30), UITheme.FontNumpad);
+            button10.Text = "⌫";
+
+            // ── Full Paid button ──────────────────────────────────────
+            UITheme.StyleButton(button20, UITheme.BtnSave, UITheme.FontNumpad);
+            button20.Text = "✔ Full Paid";
+
+            // ── Enter / Confirm button ────────────────────────────────
+            UITheme.StyleButton(button12, Color.FromArgb(0, 100, 80), UITheme.FontNumpad);
+            button12.Text = "⏎";
         }
 
         private void textBox2_TextChanged(object sender, EventArgs e)

@@ -65,7 +65,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="ControlsLibrary">
-      <HintPath>C:\Users\qadir\Documents\GitHub\AMS\GenericProject\bin\Debug\ControlsLibrary.dll</HintPath>
+      <HintPath>C:\Projects\WinForm\AMS\GenericProject\bin\Debug\ControlsLibrary.dll</HintPath>
     </Reference>
     <Reference Include="DevExpress.Charts.v13.1.Core, Version=13.1.5.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL" />
     <Reference Include="DevExpress.Data.v13.1, Version=13.1.5.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" />
@@ -102,6 +102,7 @@
   <ItemGroup>
     <Compile Include="clsDataAccessLayer.cs" />
     <Compile Include="Company.cs" />
+    <Compile Include="UITheme.cs" />
     <Compile Include="frmDish.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -1454,3 +1455,4 @@
   </Target>
   -->
 </Project>
+

@@ -19,6 +19,66 @@ namespace RestaurantLite
             InitializeComponent();
         }
 
+        private void ApplyTheme()
+        {
+            // ── Base form ────────────────────────────────────────────
+            this.BackColor  = UITheme.BgDark;
+            this.ForeColor  = UITheme.TextPrimary;
+            this.Text       = "Restaurant Lite  ·  Management System";
+
+            // ── Layout panels ─────────────────────────────────────────
+            tableLayoutPanel1.BackColor = UITheme.BgDark;
+            tableLayoutPanel2.BackColor = UITheme.BgDark;
+            tableLayoutPanel3.BackColor = UITheme.BgDark;
+
+            // ── Company label ─────────────────────────────────────────
+            lblCompany.ForeColor = UITheme.AccentGold;
+            lblCompany.Font      = UITheme.FontHeader;
+            lblCompany.BackColor = Color.Transparent;
+
+            // ── Date labels ───────────────────────────────────────────
+            label1.ForeColor = UITheme.TextGold;
+            label1.Font      = UITheme.FontSmall;
+            label1.BackColor = Color.Transparent;
+            label2.ForeColor = UITheme.TextGold;
+            label2.Font      = UITheme.FontSmall;
+            label2.BackColor = Color.Transparent;
+
+            // ── DateTimePickers ───────────────────────────────────────
+            dtFrom.CalendarForeColor   = Color.Black;
+            dtFrom.CalendarMonthBackground = UITheme.BgCard;
+            dtTo.CalendarForeColor     = Color.Black;
+            dtTo.CalendarMonthBackground = UITheme.BgCard;
+
+            // ── Main action buttons ───────────────────────────────────
+            button2.Text = "  ▶  Sales";
+            UITheme.StyleButton(button2, UITheme.BtnSales, UITheme.FontHeader);
+
+            button3.Text = "  ₪  Payment / Receipt";
+            UITheme.StyleButton(button3, UITheme.BtnReceipt, UITheme.FontHeader);
+
+            btnPurchase.Text = "  ↑  Purchase";
+            UITheme.StyleButton(btnPurchase, UITheme.BtnPurchase, UITheme.FontHeader);
+
+            button1.Text = "  ≡  Reports";
+            UITheme.StyleButton(button1, UITheme.BtnReports, UITheme.FontHeader);
+
+            button5.Text = "  ☺  Setup Customer";
+            UITheme.StyleButton(button5, UITheme.BtnSetupCust, UITheme.FontHeader);
+
+            button7.Text = "  ★  Setup Dishes";
+            UITheme.StyleButton(button7, UITheme.BtnSetupDish, UITheme.FontHeader);
+
+            button4.Text = "  ⎙  Print Ledger";
+            UITheme.StyleButton(button4, UITheme.BtnPrint, UITheme.FontSmall);
+
+            // ── Customer lookup ───────────────────────────────────────
+            lkpCustomer.Properties.Appearance.BackColor = UITheme.BgInput;
+            lkpCustomer.Properties.Appearance.ForeColor = UITheme.TextPrimary;
+            lkpCustomer.Properties.Appearance.Options.UseBackColor = true;
+            lkpCustomer.Properties.Appearance.Options.UseForeColor = true;
+        }
+
         private void button2_Click(object sender, EventArgs e)
         {
             frmOrderTake frm = new frmOrderTake();
@@ -50,6 +110,8 @@ namespace RestaurantLite
             lkpCustomer.Properties.ValueMember = "RecNo";
             lkpCustomer.Properties.DisplayMember = "Customer";
             dtTo.Value = DateTime.Now.AddDays(1);
+
+            ApplyTheme();
         }
 
         private void button3_Click(object sender, EventArgs e)
@@ -172,3 +234,4 @@ namespace RestaurantLite
     }
   
 }
+

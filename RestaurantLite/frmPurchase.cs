@@ -41,6 +41,7 @@ namespace RestaurantLite
             lkpCustomer.Properties.ValueMember = "RecNo";
             lkpCustomer.Properties.DisplayMember = "Customer";
             lkpCustomer.EditValue = Company._Company.CashCustomer;
+            UITheme.ApplyBase(this);
         }
         private void grdDetailView_CellValueChanged(object sender, DevExpress.XtraGrid.Views.Base.CellValueChangedEventArgs e)
         {
@@ -377,3 +378,4 @@ namespace RestaurantLite
         }
     }
 }
+

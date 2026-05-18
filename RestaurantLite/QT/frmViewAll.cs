@@ -12,6 +12,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using RestaurantLite;
 
 namespace RestaurantLite.QT
 {
@@ -119,6 +120,21 @@ namespace RestaurantLite.QT
             grdView.BestFitColumns();
             grdView.ShowingEditor += GrdView_ShowingEditor;
             grdView.OptionsView.ShowAutoFilterRow = true;
+
+            ApplyTheme();
+        }
+
+        private void ApplyTheme()
+        {
+            this.BackColor = UITheme.BgDark;
+            this.ForeColor = UITheme.TextPrimary;
+            this.Text      = "View All Records";
+
+            grdControl.BackColor = UITheme.BgDark;
+            UITheme.StyleGrid(grdView);
+
+            UITheme.StyleButton(btnReceived, UITheme.BtnSave,
+                new System.Drawing.Font("Segoe UI", 10f, System.Drawing.FontStyle.Bold));
         }
         private void ShowModifyHistory(int recNo)
         {

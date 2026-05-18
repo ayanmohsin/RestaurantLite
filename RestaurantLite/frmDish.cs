@@ -61,6 +61,7 @@ namespace RestaurantLite
             BindData(_DataSource);
             PopulateCustomer();
             ClearAll();
+            UITheme.ApplyBase(this);
         }
         private void BindData(DataSet ds)
         {
@@ -278,3 +279,4 @@ namespace RestaurantLite
         }
     }
 }
+

@@ -248,7 +248,92 @@ namespace RestaurantLite
             lkpCustomer.Properties.ValueMember = "RecNo";
             lkpCustomer.Properties.DisplayMember = "Customer";
             lkpCustomer.EditValue = Company._Company.CashCustomer;
-           
+
+            ApplyTheme();
+        }
+
+        private void ApplyTheme()
+        {
+            // ── Form base ─────────────────────────────────────────────
+            this.BackColor = UITheme.BgDark;
+            this.ForeColor = UITheme.TextPrimary;
+            this.Text      = "Sales  ·  Order Entry";
+
+            // ── Layout panels ─────────────────────────────────────────
+            tableLayoutPanel1.BackColor = UITheme.BgDark;
+            tableLayoutPanel2.BackColor = UITheme.BgDark;
+            tableLayoutPanel3.BackColor = UITheme.BgDark;
+            tableLayoutPanel4.BackColor = UITheme.BgDark;
+            tableLayoutPanel5.BackColor = UITheme.BgDark;
+
+            // ── Action buttons ────────────────────────────────────────
+            btnSave.Text    = "  ✔  Save  محفوظ";
+            UITheme.StyleButton(btnSave,    UITheme.BtnSave,    UITheme.FontBody);
+
+            btnViewAll.Text = "  ☰  View All  سب دیکھیں";
+            UITheme.StyleButton(btnViewAll, UITheme.BtnView,    UITheme.FontBody);
+
+            btnPayment.Text = "  ₪  Cash Receipt  رقم";
+            UITheme.StyleButton(btnPayment, UITheme.BtnPayment, UITheme.FontBody);
+
+            btnDelete.Text  = "  ✕  Delete  حذف";
+            UITheme.StyleButton(btnDelete,  UITheme.BtnDelete,  UITheme.FontBody);
+
+            btnClear.Text   = "  ↺  Clear All";
+            UITheme.StyleButton(btnClear,   UITheme.BtnClear,   UITheme.FontBody);
+
+            btnPrint.Text   = "  ⎙  Print";
+            UITheme.StyleButton(btnPrint,   UITheme.BtnPrint,   UITheme.FontBody);
+
+            // ── Summary totals ────────────────────────────────────────
+            UITheme.StyleValueLabel(lblTotal, Color.FromArgb(18, 78, 158));
+            UITheme.StyleValueLabel(lblTax,   Color.FromArgb(160, 70, 0));
+            UITheme.StyleValueLabel(lblNet,   Color.FromArgb(22, 110, 42));
+            lblNet.Font = UITheme.FontHeader;
+
+            // ── Today cash / sales labels ─────────────────────────────
+            lblCash.BackColor  = UITheme.StatusGreen;
+            lblCash.ForeColor  = Color.White;
+            lblSales.BackColor = UITheme.StatusGreen;
+            lblSales.ForeColor = Color.White;
+            lbl.ForeColor      = UITheme.TextGold;
+            lbl.BackColor      = Color.Transparent;
+            label4.ForeColor   = UITheme.TextGold;
+            label4.BackColor   = Color.Transparent;
+
+            // ── Header row labels ─────────────────────────────────────
+            foreach (Label lbl2 in new[] { label1, label2, label3, label5, label6 })
+            {
+                lbl2.ForeColor = UITheme.TextGold;
+                lbl2.BackColor = Color.Transparent;
+            }
+
+            // ── Input TextBoxes ───────────────────────────────────────
+            UITheme.StyleTextBox(txtRecNo,   UITheme.BgInput);
+            UITheme.StyleTextBox(txtONumber, UITheme.BgInput);
+            UITheme.StyleTextBox(txtTable,   UITheme.BgInput);
+            UITheme.StyleTextBox(txtItem,    UITheme.BgInput);
+
+            // ── Radio group ───────────────────────────────────────────
+            rdoQType.Properties.Appearance.BackColor = UITheme.BgCard;
+            rdoQType.Properties.Appearance.ForeColor = UITheme.AccentGold;
+            rdoQType.Properties.Appearance.Options.UseBackColor = true;
+            rdoQType.Properties.Appearance.Options.UseForeColor = true;
+            rdoQType.BackColor = UITheme.BgCard;
+
+            // ── Customer lookup ───────────────────────────────────────
+            lkpCustomer.Properties.Appearance.BackColor = UITheme.BgInput;
+            lkpCustomer.Properties.Appearance.ForeColor = UITheme.TextPrimary;
+            lkpCustomer.Properties.Appearance.Options.UseBackColor = true;
+            lkpCustomer.Properties.Appearance.Options.UseForeColor = true;
+
+            // ── Order detail grid ─────────────────────────────────────
+            UITheme.StyleGrid(grdDetailView);
+            grdDetailControl.BackColor = UITheme.BgDark;
+
+            // ── Tile controls (categories/items) ──────────────────────
+            tlCategory.BackColor = UITheme.BgDark;
+            tlItem.BackColor     = UITheme.BgDark;
         }
 
         void tlCat_ItemClick(object sender, TileItemEventArgs e)

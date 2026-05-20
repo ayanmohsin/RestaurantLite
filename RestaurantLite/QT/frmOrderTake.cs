@@ -192,6 +192,7 @@ namespace RestaurantLite
             lkpCustomer.Properties.DisplayMember = "Customer";
         }
         DataTable itemTable;
+        decimal dDCharges = 0;
         private void frmOrderTake_Load(object sender, EventArgs e)
         {
             clsDataAccessLayer cls = new clsDataAccessLayer();
@@ -199,7 +200,26 @@ namespace RestaurantLite
 
          
             DataSet ds = cls.GetDataSet("Select * from SetupDishes a Inner Join Category b on a.CategoryId =  b.RecNo  Where Status = 'A'  order by priorty;Select * from Customer Where Status = 'A';Select * from Category   order by priorty;" , ref strError);
-            DataSet dsMaster = cls.GetDataSet("Select * from QTMaster Where 1=2;Select * from QTDetail Where 1=2", ref strError);
+
+            string sQuery = @"
+Select * from QTMaster Where 1=2;Select * from QTDetail Where 1=2;
+SELECT TOP 1 DeliveryCharges
+FROM QTMaster
+ORDER BY RecNo DESC
+            ";
+            
+            
+            DataSet dsMaster = cls.GetDataSet(sQuery, ref strError);
+            if (dsMaster.Tables[2].Rows.Count >0)
+            {
+                dDCharges = clsDataAccessLayer.CleanValueNew<decimal>(dsMaster.Tables[2].Rows[0][0]);
+            }
+            else
+            {
+                dDCharges = 0;
+            }
+
+
             _DataSource = dsMaster;
 
             TileGroup tgCategory = new TileGroup();
@@ -243,6 +263,7 @@ namespace RestaurantLite
             //lkpCustomer.DataBindings.Add("EditValue", dsMaster.Tables[0], "CustomerId", true);
             //rdoQType.DataBindings.Add("EditValue", dsMaster.Tables[0], "QTType", true);
             ClearAll();
+            numDC.Value = dDCharges;
             rdoQType.EditValue = "D";
             lkpCustomer.Properties.DataSource = ds.Tables[1];
             lkpCustomer.Properties.ValueMember = "RecNo";
@@ -533,7 +554,7 @@ namespace RestaurantLite
                 frm.DataSource = _DataSource;
                 frm.StartPosition = FormStartPosition.CenterScreen;
                 frm.ShowDialog();
-                numDC.Value = 70;
+                numDC.Value = dDCharges;
                 txtItem.Focus();
             }
         }
@@ -1038,7 +1059,7 @@ namespace RestaurantLite
             lblTax.Text = "Tax 0";
             lblNet.Text = "Total 0";
             txtTable.Text = "";
-            numDC.Value = 0;
+            numDC.Value = dDCharges;
             rdoQType.EditValue = "D";
             Populatetop();
         }

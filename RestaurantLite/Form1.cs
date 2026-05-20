@@ -27,6 +27,10 @@ namespace RestaurantLite
 
         private void Form1_Load(object sender, EventArgs e)
         {
+                // Change URL to your deployed server address
+            WhatsAppServerClient.Start("https://cloudswiss.swisssoft.co");
+            WhatsAppServerClient.OnNewOrder += OnWhatsAppOrderReceived;
+
             clsDataAccessLayer cls = new clsDataAccessLayer();
             string strError = "";
             string strQuery = " Select * from Company;Select * from Customer Where Status = 'A' ";
@@ -71,9 +75,39 @@ namespace RestaurantLite
             FRM.Show();
         }
 
+        private void btnFlavour_Click(object sender, EventArgs e)
+        {
+            frmFlavour frm = new frmFlavour();
+            frm.Show();
+        }
+
+        private async void btnSync_Click(object sender, EventArgs e)
+        {
+            btnSync.Enabled = false;
+            btnSync.Text = "⏳ Syncing...";
+            try
+            {
+                await WhatsAppServerClient.SyncMenuAsync();
+                btnSync.Text = "✅ Synced!";
+                await System.Threading.Tasks.Task.Delay(2000);
+                btnSync.Text = "🔄 Sync Menu";
+            }
+            catch (Exception ex)
+            {
+                btnSync.Text = "❌ Failed";
+                MessageBox.Show("Sync failed: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                await System.Threading.Tasks.Task.Delay(2000);
+                btnSync.Text = "🔄 Sync Menu";
+            }
+            finally
+            {
+                btnSync.Enabled = true;
+            }
+        }
+
         private void button1_Click(object sender, EventArgs e)
         {
-
+            OpenWhatsAppOrders();
         }
 
         private void StockMenu_Click(object sender, EventArgs e)
@@ -136,6 +170,52 @@ namespace RestaurantLite
 
         }
 
+        private frmWhatsAppOrders _ordersForm;
+
+        private void OpenWhatsAppOrders()
+        {
+            if (_ordersForm == null || _ordersForm.IsDisposed)
+                _ordersForm = new frmWhatsAppOrders();
+
+            _ordersForm.Show();
+            _ordersForm.BringToFront();
+            _ordersForm.WindowState = FormWindowState.Normal;
+        }
+
+        private void OnWhatsAppOrderReceived(WhatsAppOrder order)
+        {
+            // Invoke on UI thread (timer fires on UI thread, but just in case)
+            if (InvokeRequired)
+            {
+                Invoke(new Action(() => OnWhatsAppOrderReceived(order)));
+                return;
+            }
+
+            var items = "";
+            try
+            {
+                var list = Newtonsoft.Json.JsonConvert.DeserializeObject<System.Collections.Generic.List<dynamic>>(order.OrderItemsJson);
+                if (list != null)
+                    foreach (var i in list)
+                        items += $"\n  • {i["item"]} x{i["quantity"]}";
+            }
+            catch { }
+
+            string msg = $"📱 WhatsApp Order #{order.OrderId}\n" +
+                         $"Customer: {order.CustomerName}\n" +
+                         $"Phone: {order.Phone}" +
+                         items +
+                         $"\nTotal: Rs. {order.TotalAmount:N0}" +
+                         $"\nAddress: {order.DeliveryAddress ?? "—"}";
+
+            if (!string.IsNullOrWhiteSpace(order.SpecialInstructions))
+                msg += $"\nNote: {order.SpecialInstructions}";
+
+            // Show orders screen and bring to front instead of plain MessageBox
+            OpenWhatsAppOrders();
+            System.Media.SystemSounds.Exclamation.Play();
+        }
+
         private void button4_Click(object sender, EventArgs e)
         {
             clsDataAccessLayer cls = new clsDataAccessLayer();
@@ -169,6 +249,11 @@ namespace RestaurantLite
 
 
 
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            WhatsAppServerClient.Stop();
+            base.OnFormClosing(e);
+        }
     }
-  
+
 }

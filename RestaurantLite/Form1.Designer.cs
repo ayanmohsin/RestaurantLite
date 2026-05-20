@@ -35,6 +35,8 @@
             this.button1 = new System.Windows.Forms.Button();
             this.button5 = new System.Windows.Forms.Button();
             this.button7 = new System.Windows.Forms.Button();
+            this.btnFlavour = new System.Windows.Forms.Button();
+            this.btnSync = new System.Windows.Forms.Button();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.Mennu = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.StockMenu = new System.Windows.Forms.ToolStripMenuItem();
@@ -137,9 +139,33 @@
             this.button7.Text = "Setup Dishes";
             this.button7.UseVisualStyleBackColor = true;
             this.button7.Click += new System.EventHandler(this.button7_Click);
-            // 
+            //
+            // btnSync
+            //
+            this.btnSync.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSync.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSync.Name = "btnSync";
+            this.btnSync.Size = new System.Drawing.Size(200, 186);
+            this.btnSync.TabIndex = 0;
+            this.btnSync.Text = "🔄 Sync Menu";
+            this.btnSync.BackColor = System.Drawing.Color.FromArgb(0, 120, 215);
+            this.btnSync.ForeColor = System.Drawing.Color.White;
+            this.btnSync.UseVisualStyleBackColor = false;
+            this.btnSync.Click += new System.EventHandler(this.btnSync_Click);
+            //
+            // btnFlavour
+            //
+            this.btnFlavour.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnFlavour.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnFlavour.Name = "btnFlavour";
+            this.btnFlavour.Size = new System.Drawing.Size(200, 145);
+            this.btnFlavour.TabIndex = 0;
+            this.btnFlavour.Text = "Setup Flavours";
+            this.btnFlavour.UseVisualStyleBackColor = true;
+            this.btnFlavour.Click += new System.EventHandler(this.btnFlavour_Click);
+            //
             // tableLayoutPanel1
-            // 
+            //
             this.tableLayoutPanel1.ColumnCount = 5;
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 34.03756F));
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
@@ -154,6 +180,8 @@
             this.tableLayoutPanel1.Controls.Add(this.button3, 2, 2);
             this.tableLayoutPanel1.Controls.Add(this.button5, 2, 3);
             this.tableLayoutPanel1.Controls.Add(this.button7, 2, 5);
+            this.tableLayoutPanel1.Controls.Add(this.btnFlavour, 3, 5);
+            this.tableLayoutPanel1.Controls.Add(this.btnSync, 3, 3);
             this.tableLayoutPanel1.Controls.Add(this.tableLayoutPanel2, 2, 0);
             this.tableLayoutPanel1.Controls.Add(this.tableLayoutPanel3, 0, 0);
             this.tableLayoutPanel1.Controls.Add(this.button4, 4, 1);
@@ -377,6 +405,8 @@
         private System.Windows.Forms.Button button1;
         private System.Windows.Forms.Button button5;
         private System.Windows.Forms.Button button7;
+        private System.Windows.Forms.Button btnFlavour;
+        private System.Windows.Forms.Button btnSync;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
         private DevExpress.XtraEditors.SearchLookUpEdit lkpCustomer;
         private DevExpress.XtraGrid.Views.Grid.GridView searchLookUpEdit1View;

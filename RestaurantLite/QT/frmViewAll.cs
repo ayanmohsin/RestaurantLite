@@ -82,6 +82,17 @@ namespace RestaurantLite.QT
 
                 _DataSource.Tables[0].Columns.Add("isSelect", typeof(bool));
                 btnReceived.Visible = true;
+
+
+                foreach (DataRow item in _DataSource.Tables[0].Rows)
+                {
+                    string sStatus = Convert.ToString(item["Status"]);
+                    if (sStatus == "X")
+                    {
+                        item["TotalAmount"] = 0;
+                        item["DeliveryCharges"] = 0;
+                    }
+                }
             }
             else if (TType == "IT")
             {
@@ -104,15 +115,7 @@ namespace RestaurantLite.QT
                 grdControl.RepositoryItems.Add(repoCategory);
 
             }
-            foreach (DataRow item in _DataSource.Tables[0].Rows)
-            {
-                string sStatus  = Convert.ToString(item["Status"]);
-                if (sStatus == "X")
-                {
-                    item["TotalAmount"] = 0;
-                    item["DeliveryCharges"] = 0;
-                }
-            }
+       
 
 
             grdControl.DataSource = _DataSource.Tables[0];
